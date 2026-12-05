@@ -12,7 +12,7 @@ Hint is unlimited. Shuffle (2), hammer (3), bomb (1) per level by default, confi
 
 ## Goals
 
-Score and optional collect goals must all be met. Levels are data in src/levels.js. Rainbow is colorless for collection; created special anchors count only when actually removed. Future: blockers, masks, sound, keyboard access, level editor, browser tests and deployment.
+Score and optional collect goals must all be met. Levels are data in src/levels.js. Rainbow is colorless for collection; created special anchors count only when actually removed. Future: sound, keyboard access, level editor and browser integration tests. See [Gameplay](gameplay.md) for player-facing rules and [Configuration](configuration.md) for level and release configuration.
 
 ## Terrain and release assets
 
