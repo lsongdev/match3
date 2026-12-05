@@ -50,7 +50,10 @@ export class Renderer {
     const {ctx:c,canvas}=this,sx=canvas.width/this.w,sy=canvas.height/this.h;
     c.setTransform(sx,0,0,sy,0,0);c.clearRect(0,0,this.w,this.h);
     for(let i=0;i<this.w*this.h;i++){
-      if(this.terrain[i]?.type==='hole')continue;
+      if(this.terrain[i]?.type==='hole'){
+        if(this.selected===i){const {x,y}=this.cell(i);c.strokeStyle='#fff5b4';c.lineWidth=.045;c.beginPath();c.roundRect(x+.035,y+.035,.93,.93,.13);c.stroke();}
+        continue;
+      }
       const {x,y}=this.cell(i);c.fillStyle=(x+y)%2?'#253451':'#2c3d5b';
       c.beginPath();c.roundRect(x+.035,y+.035,.93,.93,.13);c.fill();
       if(this.selected===i||this.hint.includes(i)){c.strokeStyle=this.selected===i?'#fff5b4':'#83eac1';c.lineWidth=.045;c.stroke();}
@@ -70,6 +73,9 @@ export class Renderer {
       if(!cell||cell.type==='hole')return;
       const {x,y}=this.cell(i);this.drawTerrain(cell,x,y);
     });
+    if(this.selected!==null&&this.terrain[this.selected]&&this.terrain[this.selected].type!=='hole'){
+      const {x,y}=this.cell(this.selected);c.strokeStyle='#fff5b4';c.lineWidth=.045;c.beginPath();c.roundRect(x+.035,y+.035,.93,.93,.13);c.stroke();
+    }
   }
   drawTerrain(cell,x,y){
     const c=this.ctx;c.save();c.translate(x+.5,y+.5);

@@ -1,9 +1,9 @@
-import {blocked,createTerrain} from './terrain.js?v=0.5.0';
-import {Game,adjacent} from './engine.js?v=0.5.0';
-import {Renderer} from './renderer.js?v=0.5.0';
-import {levels} from './levels.js?v=0.5.0';
+import {blocked,createTerrain} from './terrain.js?v=0.5.1';
+import {Game,adjacent} from './engine.js?v=0.5.1';
+import {Renderer} from './renderer.js?v=0.5.1';
+import {levels} from './levels.js?v=0.5.1';
 
-import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.5.0';
+import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.5.1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('board'),key='match3.v1';
@@ -75,22 +75,22 @@ function start(state){
   }catch{game=new Game(level);}
   canvas.style.aspectRatio=game.w+'/'+game.h;
   renderer=new Renderer(canvas,game.w,game.h);renderer.setBoard(game.board,game.terrain);
-  selected=null;gesture=null;tool=null;busy=false;feedback.status('Match 3 gems to clear them.');
+  selected=null;gesture=null;tool=null;busy=false;selectCell(null);
   hud();finish();persist();
 }
 async function perform(action){
   if(busy||game.status!=='playing')return;
-  busy=true;selected=null;tool=null;renderer.select(null);tools();$('restart').disabled=true;
+  busy=true;tool=null;selectCell(null);tools();$('restart').disabled=true;
   try{
     const result=action();persist();
-    if(!result.accepted)feedback.status('Try another move.');
+    if(!result.accepted)feedback.notice('Try another move.');
     for(const event of result.events){
       if(event.type==='clear'){
         const effect=clearFeedback(event);
         feedback.celebrate(effect);
       }
       if(event.type==='shuffle'){
-        feedback.celebrate({label:'Shuffled!',kind:'info'});
+        feedback.notice('Shuffled · A fresh board!');
       }
       hud(event);await renderer.play(event);
     }
@@ -98,13 +98,22 @@ async function perform(action){
 }
 function move(a,b){return perform(()=>game.move(a,b));}
 function useTool(name,i){return perform(()=>game.useTool(name,i));}
+function selectCell(i){
+  selected=i;
+  renderer.select(i);
+  feedback.explain(i===null?[]:describeCell(game.board[i],game.terrain[i]));
+}
 function choose(i){
-  if(i===null)return;
-  if(tool){if(game.terrain[i]?.type!=='hole'){feedback.status('Match 3 gems to clear them.');useTool(tool,i);}return;}
-  if(!feedback.explain(describeCell(game.board[i],game.terrain[i])))feedback.status('Match 3 gems to clear them.');
-  if(!game.board[i])return;
-  if(selected!==null&&adjacent(selected,i,game.w,game.h)){move(selected,i);return;}
-  selected=selected===i?null:i;renderer.select(selected);
+  if(i===null){if(!tool)selectCell(null);return;}
+  if(tool){
+    if(game.terrain[i]?.type==='hole'){feedback.notice('Choose a gem or obstacle.');return;}
+    useTool(tool,i);return;
+  }
+  if(selected===i){selectCell(null);return;}
+  if(selected!==null&&game.board[selected]&&game.board[i]&&adjacent(selected,i,game.w,game.h)){
+    move(selected,i);return;
+  }
+  selectCell(i);
 }
 canvas.addEventListener('pointerdown',e=>{
   if(busy||game.status!=='playing'||gesture)return;
@@ -120,18 +129,22 @@ canvas.addEventListener('pointerup',e=>{
   if(Math.max(Math.abs(dx),Math.abs(dy))>=threshold){
     const dest=g.i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):Math.sign(dy)*game.w);
     if(game.board[g.i]&&game.board[dest]&&adjacent(g.i,dest,game.w,game.h))move(g.i,dest);
+    else{selectCell(null);feedback.notice('Choose adjacent gems.');}
   }else choose(g.i);
 });
-canvas.addEventListener('pointercancel',()=>gesture=null);
-$('hint').onclick=()=>{if(!busy){tool=null;selected=null;renderer.select(null);renderer.showHint(game.hint());tools();feedback.status('Try the highlighted gems.');explainTool('hint');}};
-$('shuffle').onclick=async()=>{if(busy)return;await useTool('shuffle');if(game.status==='playing')explainTool('shuffle');};
+canvas.addEventListener('pointercancel',()=>{gesture=null;if(!busy&&!tool)selectCell(null);});
+document.addEventListener('pointerdown',e=>{
+  if(!busy&&!tool&&game.status==='playing'&&!canvas.contains(e.target)&&!e.target.closest('.toolbar'))selectCell(null);
+});
+$('hint').onclick=()=>{if(!busy){tool=null;selectCell(null);renderer.showHint(game.hint());tools();feedback.notice('Try the highlighted gems.');}};
+$('shuffle').onclick=()=>useTool('shuffle');
 for(const name of ['hammer','bomb'])$(name).onclick=()=>{
   if(busy||game.status!=='playing'||!game.tools[name])return;
-  tool=tool===name?null:name;selected=null;renderer.select(null);tools();
-  if(tool)explainTool(tool);else feedback.status('Match 3 gems to clear them.');
+  tool=tool===name?null:name;selectCell(null);tools();
+  if(tool)explainTool(tool);
 };
 $('restart').onclick=()=>{if(!busy)start();};
 $('result-retry').onclick=()=>{if(!busy)start();};
 $('result-next').onclick=()=>{if(!busy&&game.status==='won'){index=(index+1)%levels.length;start();}};
 start(saved?.state);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.5.0',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.5.1',{updateViaCache:'none'}).catch(()=>{});

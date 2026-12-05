@@ -23,8 +23,10 @@ export function clearFeedback(event){
   return {label,points:'+'+event.points.toLocaleString(),detail:combo>1?'COMBO ×'+combo:event.created?.length?'POWER GEM':event.triggered?.length?'CHAIN REACTION':event.damaged?.length?'OBSTACLE HIT':'MATCH',kind:combo>1?'combo':'score'};
 }
 export function createFeedback({message,burst,result,animate=true}){
-  let burstTimer,animation;
-  function status(text,kind='info'){message.textContent=text;message.dataset.kind=kind;}
+  let burstTimer,animation,messageTimer;
+  let context='';
+  function status(text,kind='info'){clearTimeout(messageTimer);context=text;message.textContent=text;message.dataset.kind=kind;}
+  function notice(text,duration=1800){clearTimeout(messageTimer);message.textContent=text;message.dataset.kind='info';messageTimer=setTimeout(()=>{message.textContent=context;},duration);}
   function hideBurst(){clearTimeout(burstTimer);animation?.cancel();animation=null;burst.hidden=true;burst.parentElement?.classList.remove('celebrating');}
   function celebrate({label,points='',detail='',kind='score'}){
     hideBurst();burst.dataset.kind=kind;
@@ -32,11 +34,11 @@ export function createFeedback({message,burst,result,animate=true}){
     burst.querySelector('[data-points]').textContent=points;
     burst.querySelector('[data-detail]').textContent=detail;
     burst.hidden=false;burst.parentElement?.classList.add('celebrating');
-    if(animate&&typeof burst.animate==='function')animation=burst.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)',offset:.15},{opacity:1,transform:'scale(1)',offset:.85},{opacity:0,transform:'scale(.98)'}],{duration:900,fill:'forwards',easing:'ease-out'});
-    burstTimer=setTimeout(hideBurst,900);
+    if(animate&&typeof burst.animate==='function')animation=burst.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.78},{opacity:0}],{duration:950,fill:'forwards',easing:'ease-out'});
+    burstTimer=setTimeout(hideBurst,950);
   }
   function explain(entries){
-    if(!entries.length)return false;
+    if(!entries.length){status('');return false;}
     status(entries.map(item=>item.text).join('  ·  '));
     return true;
   }
@@ -53,5 +55,5 @@ export function createFeedback({message,burst,result,animate=true}){
     result.hidden=false;
     (won?result.querySelector('[data-result-next]'):result.querySelector('[data-result-retry]')).focus({preventScroll:true});
   }
-  return {status,celebrate,explain,reset,finish};
+  return {status,notice,celebrate,explain,reset,finish};
 }

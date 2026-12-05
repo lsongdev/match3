@@ -141,7 +141,7 @@ For engine tests, instantiate `new Game(level, seed)` to reproduce a starting bo
 
 ## Static resource versions and deployment
 
-The current release uses `?v=0.5.0` for browser resources. For a runtime release, update the version consistently in:
+The current release uses `?v=0.5.1` for browser resources. For a runtime release, update the version consistently in:
 
 - `package.json`
 - `index.html`: CSS, module entry, manifest and icon references

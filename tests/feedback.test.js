@@ -28,3 +28,14 @@ test('cell explanations remain available on every tap and do not depend on stora
   assert.equal(result.hidden,false);assert.equal(result.dataset.kind,'won');
   ui.reset();assert.equal(result.hidden,true);
 });
+
+test('selection clears descriptions and temporary notices cannot restore stale tips',async()=>{
+  const mock=()=>({hidden:true,dataset:{},textContent:'',querySelector:()=>mock(),focus(){}});
+  const message=mock(),ui=createFeedback({message,burst:mock(),result:mock(),animate:false});
+  ui.explain(describeCell(null,{type:'stone'}));assert.match(message.textContent,/Stone/);
+  ui.notice('Choose another cell',5);assert.equal(message.textContent,'Choose another cell');
+  await new Promise(resolve=>setTimeout(resolve,25));assert.match(message.textContent,/Stone/);
+  ui.notice('Try again',5);ui.explain([]);await new Promise(resolve=>setTimeout(resolve,25));assert.equal(message.textContent,'');
+  ui.explain(describeCell({type:'rainbow'},{type:'ice'}));assert.match(message.textContent,/Rainbow/);
+  ui.explain(describeCell({color:1},null));assert.equal(message.textContent,'');
+});
