@@ -31,7 +31,11 @@ The first wave is ×1, the second is ×2, and so on. A cell of terrain can take 
 
 After a wave, gems fall and empty playable cells refill. New matches trigger further waves automatically without using additional moves. When no valid swap remains, the game tries to reshuffle the existing gems; if no playable permutation is found within the search limit, it generates a new board without resetting score, goals, terrain, or inventory.
 
-Winning on the final move takes priority over losing. Once the board settles, use **Next level** to proceed or **Try again** to replay a failed level. Restart starts the current level afresh. After the last level, Next level returns to level 1.
+Winning on the final move takes priority over losing. After the final cascade animation and a brief settling delay, a result card appears over the board with the score and remaining moves. Use **Next level** to proceed or **Try again** to replay a failed level. A completed level can also be replayed. Restart starts the current level afresh. After the last level, Next level returns to level 1.
+
+## Feedback and first-use tips
+
+Score gains, combos and special activations appear as brief, non-blocking animated text over the board. The status strip beneath the board retains the latest result. Tap a special gem, obstacle or hole to see a quiet explanation beneath the status strip; each type is explained only once per browser, independently of saved game progress. Tool buttons also provide first-use tips. Ordinary gems do not show tips. Reduced-motion preferences disable celebratory animations and the extra end-of-level delay.
 
 ## Special gems
 
