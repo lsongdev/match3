@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111a30">
+<title>Match3</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main>
+<header><div><span class="eyebrow">THE GEM PUZZLE</span><h1>Match<span>3</span></h1></div><button id="restart" class="quiet" aria-label="Restart level">↻ Restart</button></header>
+<section class="stats" aria-label="Game statistics"><div><small>LEVEL</small><strong id="level">01</strong></div><div><small>MOVES</small><strong id="moves">20</strong></div><div><small>SCORE</small><strong id="score">0</strong></div></section>
+<div class="goal"><span>Target <b id="target"></b></span><progress id="progress" value="0" max="1200"></progress></div>
+<canvas id="board" aria-label="Match three game board. Tap adjacent gems or swipe to swap."></canvas>
+<p id="message" aria-live="polite"></p>
+<div class="controls"><button id="hint">Hint</button><button id="retry" hidden>Try again</button><button id="next" hidden>Next level →</button></div>
+<footer><a href="https://github.com/lsongdev/match3">Match3 · Open source</a></footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body></html>
