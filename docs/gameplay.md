@@ -41,7 +41,7 @@ Tap a special gem, obstacle or hole at any time for a quiet explanation beneath 
 
 ## Sound effects
 
-Original synthesized sound effects accompany selection, swaps, matches, increasingly high-pitched cascades, special blasts, obstacle damage, tools, shuffles and level results. Use the speaker icon next to Restart to toggle sound; the preference is saved locally. Sound starts only after a user gesture and never blocks game input. No background music is played.
+Original synthesized sound effects accompany selection, swaps, matches, increasingly high-pitched cascades, special blasts, obstacle damage, tools, shuffles and level results. Use the speaker icon next to Restart to toggle sound; the preference is saved locally. Sound starts only after a user gesture and never blocks game input. On iOS, turn off system silent mode and check media volume if no sound is heard. No background music is played.
 
 ## Special gems
 

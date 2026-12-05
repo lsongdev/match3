@@ -29,11 +29,12 @@ export function soundPattern(name,event={}){
   }
 }
 
-export function createAudio({Context=globalThis.AudioContext||globalThis.webkitAudioContext,storage,volume=.30}={}){
-  let enabled=true,ctx=null,master=null,resuming=null;
+export function createAudio({Context=globalThis.AudioContext||globalThis.webkitAudioContext,storage,volume=.65}={}){
+  let enabled=true,ctx=null,master=null,pending=null,primed=false;
   const voices=new Set();
   try{enabled=storage?.getItem('match3.sound.v1')!=='off';}catch{}
   function stop(){
+    pending=null;
     for(const osc of voices){try{osc.stop();}catch{}}
     voices.clear();
   }
@@ -44,20 +45,36 @@ export function createAudio({Context=globalThis.AudioContext||globalThis.webkitA
     if(master&&ctx)master.gain.setValueAtTime(enabled?volume:0,ctx.currentTime);
     return enabled;
   }
+  function flush(){
+    if(!enabled||ctx?.state!=='running'||!pending)return;
+    const effect=pending;pending=null;
+    if(Date.now()-effect.time<750)play(effect.name,effect.event);
+  }
   function unlock(){
     if(!enabled||!Context)return Promise.resolve(false);
     try{
-      if(!ctx){
+      if(!ctx||ctx.state==='closed'){
         ctx=new Context();
         master=ctx.createGain();master.gain.value=volume;master.connect(ctx.destination);
+        primed=false;
+        ctx.addEventListener?.('statechange',flush);
       }
-      if(ctx.state==='running')return Promise.resolve(true);
-      if(!resuming)resuming=Promise.resolve(ctx.resume()).then(()=>ctx.state==='running',()=>false).finally(()=>{resuming=null;});
-      return resuming;
+      // Prime the output with a silent buffer inside the gesture itself.
+      if(!primed&&ctx.createBuffer&&ctx.createBufferSource){
+        const source=ctx.createBufferSource();
+        source.buffer=ctx.createBuffer(1,1,ctx.sampleRate||44100);
+        source.connect(master);source.onended=()=>source.disconnect();source.start(0);
+        primed=true;
+      }
+      if(ctx.state==='running'){flush();return Promise.resolve(true);}
+      // Do not reuse a pending resume promise: WebKit can leave it unresolved
+      // when the original gesture did not grant activation.
+      return Promise.resolve(ctx.resume()).then(()=>{flush();return ctx.state==='running';},()=>false);
     }catch{return Promise.resolve(false);}
   }
   function play(name,event){
-    if(!enabled||!ctx||ctx.state!=='running')return false;
+    if(!enabled||!ctx)return false;
+    if(ctx.state!=='running'){pending={name,event,time:Date.now()};return false;}
     const pattern=soundPattern(name,event);
     try{
       const now=ctx.currentTime;
@@ -78,5 +95,5 @@ export function createAudio({Context=globalThis.AudioContext||globalThis.webkitA
       return pattern.length>0;
     }catch{return false;}
   }
-  return {get enabled(){return enabled;},setEnabled,unlock,play,stop};
+  return {get enabled(){return enabled;},get ready(){return ctx?.state==='running';},setEnabled,unlock,play,stop};
 }

@@ -1,11 +1,11 @@
-import {blocked,createTerrain} from './terrain.js?v=0.6.0';
-import {Game,adjacent} from './engine.js?v=0.6.0';
-import {Renderer} from './renderer.js?v=0.6.0';
-import {levels} from './levels.js?v=0.6.0';
+import {blocked,createTerrain} from './terrain.js?v=0.6.1';
+import {Game,adjacent} from './engine.js?v=0.6.1';
+import {Renderer} from './renderer.js?v=0.6.1';
+import {levels} from './levels.js?v=0.6.1';
 
-import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.6.0';
+import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.6.1';
 
-import {createAudio} from './audio.js?v=0.6.0';
+import {createAudio} from './audio.js?v=0.6.1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('board'),key='match3.v1';
@@ -19,12 +19,15 @@ function soundButton(){
 }
 $('sound').onclick=()=>{
   audio.setEnabled(!audio.enabled);soundButton();
-  if(audio.enabled)audio.unlock().then(()=>audio.play('tool'));
+  if(audio.enabled){audio.unlock();audio.play('tool');feedback.notice('Sound on');}else feedback.notice('Sound off');
 };
 soundButton();
 // AudioContext creation/resume must originate from a real user gesture, especially on iOS.
-document.addEventListener('pointerdown',()=>{audio.unlock();},{passive:true});
-document.addEventListener('keydown',()=>{audio.unlock();});
+// Touch activation is browser-dependent; capture the release before the board
+// handles its swap. Retrying is safe even if an earlier resume is still pending.
+for(const type of ['pointerdown','pointerup','touchstart','touchend','click','keydown']){
+  document.addEventListener(type,()=>{audio.unlock();},{capture:true,passive:true});
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
 const feedback=createFeedback({message:$('message'),burst:$('burst'),result:$('result'),animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});
 const toolTips={
@@ -170,4 +173,4 @@ $('restart').onclick=()=>{if(!busy)start();};
 $('result-retry').onclick=()=>{if(!busy)start();};
 $('result-next').onclick=()=>{if(!busy&&game.status==='won'){index=(index+1)%levels.length;start();}};
 start(saved?.state);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.6.0',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.6.1',{updateViaCache:'none'}).catch(()=>{});
