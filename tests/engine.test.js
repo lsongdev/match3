@@ -40,3 +40,44 @@ test('win takes priority on final move and terminal game rejects input',()=>{
   assert.ok(g.move(...g.hint()).accepted);assert.equal(g.status,'won');
   assert.equal(g.move(0,1).accepted,false);
 });
+
+import {planMatches,expandSpecials} from '../src/rules.js';
+const tiles=colors=>colors.map((color,id)=>({id:id+1,color}));
+test('four and five matches create one special at preferred destination',()=>{
+  const a=tiles([0,0,0,0,1,1,2,3,4,0,2,3,4,1,2]);
+  assert.deepEqual(planMatches(a,5,3,[3]).created,[{index:3,type:'row'}]);
+  a[4].color=0;
+  assert.deepEqual(planMatches(a,5,3,[3]).created,[{index:3,type:'rainbow'}]);
+});
+test('cross match creates bomb and effects deduplicate chain reactions',()=>{
+  const b=tiles([0,1,2,3,4,1,2,0,4,1,0,0,0,1,2,3,4,0,2,3,4,1,2,3,4]);
+  assert.ok(planMatches(b,5,5).created.some(c=>c.type==='bomb'));
+  b[0].type='row';b[2].type='column';
+  const r=expandSpecials(b,5,5,[0,0]);
+  assert.equal(r.hit.length,9);assert.equal(r.triggered.length,2);
+});
+test('shuffle preserves identities, consumes a tool but no move',()=>{
+  const g=new Game(level,42),before=g.snapshot();
+  assert.ok(g.useTool('shuffle').accepted);
+  assert.deepEqual(g.board.map(t=>t.id).sort(),before.board.map(t=>t.id).sort());
+  assert.equal(g.tools.shuffle,before.tools.shuffle-1);assert.equal(g.moves,before.moves);assert.equal(g.score,before.score);
+  assert.equal(matches(g.board,8,8).length,0);assert.ok(g.hint());
+});
+test('hammer and bomb share cascade settlement and persist inventory',()=>{
+  const g=new Game(level,42);
+  for(const name of ['hammer','bomb']){
+    const before=g.snapshot();assert.equal(g.useTool(name,-1).accepted,false);assert.deepEqual(g.snapshot(),before);
+    const r=g.useTool(name,0);assert.ok(r.accepted);assert.equal(g.moves,before.moves);
+    assert.equal(g.tools[name],before.tools[name]-1);assert.ok(g.score>before.score);assert.equal(matches(g.board,8,8).length,0);
+  }
+  assert.equal(g.useTool('bomb',0).accepted,false);
+  assert.deepEqual(new Game(level,0,g.snapshot()).snapshot(),g.snapshot());
+});
+test('collection objectives are required and rainbow swaps activate without match',()=>{
+  const g=new Game({...level,target:1,collect:[{color:0,target:999}]},42);
+  g.score=1;assert.equal(g.status,'playing');
+  g.board[0].type='rainbow';const color=g.board[1].color;
+  const r=g.move(0,1);assert.ok(r.accepted);
+  assert.ok(r.events.some(e=>e.triggered?.some(t=>t.type==='rainbow')));
+  assert.ok(g.collected[color]>0);assert.equal(g.status,'playing');
+});

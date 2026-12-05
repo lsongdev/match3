@@ -58,15 +58,16 @@ export class Renderer {
       const {motions,t,type}=this.motion,k=ease(t);
       for(const m of motions){
         const x=m.from.x+(m.to.x-m.from.x)*k,y=m.from.y+(m.to.y-m.from.y)*k;
-        this.gem(m.tile.color,x,y,m.vanish?1-t*.65:1,m.vanish?1-t:(m.from.opacity===0&&type!=='spawn'?t:1));
+        this.gem(m.tile,x,y,m.vanish?1-t*.65:1,m.vanish?1-t:(m.from.opacity===0&&type!=='spawn'?t:1));
         if(m.vanish&&type==='clear')for(let j=0;j<7;j++){
           const a=j*Math.PI*2/7,r=.14+t*.55;c.globalAlpha=(1-t)*.9;c.fillStyle=palette[m.tile.color][0];c.beginPath();c.arc(x+.5+Math.cos(a)*r,y+.5+Math.sin(a)*r,.045*(1-t),0,Math.PI*2);c.fill();
         }
       }
       c.globalAlpha=1;
-    }else this.board.forEach((tile,i)=>{if(tile){const {x,y}=this.cell(i);this.gem(tile.color,x,y);}});
+    }else this.board.forEach((tile,i)=>{if(tile){const {x,y}=this.cell(i);this.gem(tile,x,y);}});
   }
-  gem(color,x,y,scale=1,opacity=1){
+  gem(tile,x,y,scale=1,opacity=1){
+    const {color,type}=tile;
     const c=this.ctx,[light,dark]=palette[color];
     c.save();c.globalAlpha=opacity;c.translate(x+.5,y+.5);c.scale(scale,scale);
     const shape=()=>{
@@ -83,6 +84,17 @@ export class Renderer {
     shape();const g=c.createLinearGradient(-.2,-.4,.2,.4);g.addColorStop(0,light);g.addColorStop(1,dark);c.fillStyle=g;c.fill();
     c.strokeStyle=light;c.lineWidth=.025;c.stroke();
     c.beginPath();c.ellipse(-.11,-.16,.13,.055,-.35,0,Math.PI*2);c.fillStyle='#ffffff88';c.fill();
+    if(type){
+      c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=.065;c.lineCap='round';
+      c.beginPath();
+      if(type==='row'){c.moveTo(-.22,0);c.lineTo(.22,0);c.stroke();}
+      if(type==='column'){c.moveTo(0,-.22);c.lineTo(0,.22);c.stroke();}
+      if(type==='bomb'){c.arc(0,0,.15,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(.08,-.1);c.lineTo(.2,-.23);c.stroke();}
+      if(type==='rainbow'){
+        c.beginPath();c.arc(0,0,.26,0,Math.PI*2);c.fillStyle='#16213a';c.fill();
+        palette.forEach(([light],i)=>{c.fillStyle=light;c.beginPath();c.arc(Math.cos(i*Math.PI/3)*.14,Math.sin(i*Math.PI/3)*.14,.075,0,Math.PI*2);c.fill();});
+      }
+    }
     c.restore();
   }
 }
