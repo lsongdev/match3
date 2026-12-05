@@ -39,6 +39,10 @@ Score gains, combos and special activations appear briefly in a translucent over
 
 Tap a special gem, obstacle or hole at any time for a quiet explanation beneath the board. Explanations can be repeated without limits and do not use local storage. The explanation follows selection and clears on deselection, ordinary gem selection, a tap outside the board or a swap/tool action. Temporary notices use the same fixed-height message area and disappear automatically. The tool buttons also explain their actions. Reduced-motion preferences disable celebratory animations and the extra end-of-level delay.
 
+## Sound effects
+
+Original synthesized sound effects accompany selection, swaps, matches, increasingly high-pitched cascades, special blasts, obstacle damage, tools, shuffles and level results. Use the speaker icon next to Restart to toggle sound; the preference is saved locally. Sound starts only after a user gesture and never blocks game input. No background music is played.
+
 ## Special gems
 
 | Formation | Special gem | Effect when activated |

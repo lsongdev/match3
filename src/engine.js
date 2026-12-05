@@ -1,6 +1,6 @@
-import {blocked,obstacle,createTerrain,damageTerrain} from './terrain.js?v=0.5.1';
-import {matches,adjacent,legalMove,specialSwap,planMatches,expandSpecials,area} from './rules.js?v=0.5.1';
-export {matches,adjacent,legalMove} from './rules.js?v=0.5.1';
+import {blocked,obstacle,createTerrain,damageTerrain} from './terrain.js?v=0.6.0';
+import {matches,adjacent,legalMove,specialSwap,planMatches,expandSpecials,area} from './rules.js?v=0.6.0';
+export {matches,adjacent,legalMove} from './rules.js?v=0.6.0';
 
 export class Game {
   constructor(level,seed=Date.now(),saved=null) {

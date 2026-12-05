@@ -1,5 +1,5 @@
-const version='0.5.1',cacheName='match3-'+version;
-const files=['index.html','styles.css','src/main.js','src/feedback.js','src/engine.js','src/rules.js','src/terrain.js','src/renderer.js','src/levels.js','manifest.json','icon.svg'];
+const version='0.6.0',cacheName='match3-'+version;
+const files=['index.html','styles.css','src/main.js','src/feedback.js','src/audio.js','src/engine.js','src/rules.js','src/terrain.js','src/renderer.js','src/levels.js','manifest.json','icon.svg'];
 const assetURLs=files.map(path=>new URL(path+'?v='+version,self.registration.scope).href);
 const root=new URL('./',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([root,...assetURLs]))));
