@@ -1,13 +1,13 @@
-import {blocked,createTerrain} from './terrain.js?v=0.4.0';
-import {Game,adjacent} from './engine.js?v=0.4.0';
-import {Renderer} from './renderer.js?v=0.4.0';
-import {levels} from './levels.js?v=0.4.0';
+import {blocked,createTerrain} from './terrain.js?v=0.5.0';
+import {Game,adjacent} from './engine.js?v=0.5.0';
+import {Renderer} from './renderer.js?v=0.5.0';
+import {levels} from './levels.js?v=0.5.0';
 
-import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.4.0';
+import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.5.0';
 
 const $=id=>document.getElementById(id);
 const canvas=$('board'),key='match3.v1';
-const feedback=createFeedback({message:$('message'),burst:$('burst'),tip:$('cell-tip'),result:$('result'),storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});
+const feedback=createFeedback({message:$('message'),burst:$('burst'),result:$('result'),animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});
 const toolTips={
   hint:'Highlights a possible match.',
   shuffle:'Rearranges the gems without spending a move.',
@@ -80,19 +80,17 @@ function start(state){
 }
 async function perform(action){
   if(busy||game.status!=='playing')return;
-  busy=true;selected=null;tool=null;feedback.hideTip();renderer.select(null);tools();$('restart').disabled=true;
+  busy=true;selected=null;tool=null;renderer.select(null);tools();$('restart').disabled=true;
   try{
     const result=action();persist();
-    feedback.status(result.accepted?'Nice match!':'Try another move.',result.accepted?'good':'info');
+    if(!result.accepted)feedback.status('Try another move.');
     for(const event of result.events){
       if(event.type==='clear'){
         const effect=clearFeedback(event);
         feedback.celebrate(effect);
-        feedback.status(effect.detail==='MATCH'?'Nice match! '+effect.points:effect.detail+' · '+effect.points,'good');
       }
       if(event.type==='shuffle'){
         feedback.celebrate({label:'Shuffled!',kind:'info'});
-        feedback.status('A fresh board!','good');
       }
       hud(event);await renderer.play(event);
     }
@@ -102,8 +100,8 @@ function move(a,b){return perform(()=>game.move(a,b));}
 function useTool(name,i){return perform(()=>game.useTool(name,i));}
 function choose(i){
   if(i===null)return;
-  if(tool){if(game.terrain[i]?.type!=='hole')useTool(tool,i);return;}
-  feedback.explain(describeCell(game.board[i],game.terrain[i]));
+  if(tool){if(game.terrain[i]?.type!=='hole'){feedback.status('Match 3 gems to clear them.');useTool(tool,i);}return;}
+  if(!feedback.explain(describeCell(game.board[i],game.terrain[i])))feedback.status('Match 3 gems to clear them.');
   if(!game.board[i])return;
   if(selected!==null&&adjacent(selected,i,game.w,game.h)){move(selected,i);return;}
   selected=selected===i?null:i;renderer.select(selected);
@@ -130,10 +128,10 @@ $('shuffle').onclick=async()=>{if(busy)return;await useTool('shuffle');if(game.s
 for(const name of ['hammer','bomb'])$(name).onclick=()=>{
   if(busy||game.status!=='playing'||!game.tools[name])return;
   tool=tool===name?null:name;selected=null;renderer.select(null);tools();
-  feedback.status(tool?toolTips[tool]:'Match 3 gems to clear them.');if(tool)explainTool(tool);else feedback.hideTip();
+  if(tool)explainTool(tool);else feedback.status('Match 3 gems to clear them.');
 };
 $('restart').onclick=()=>{if(!busy)start();};
 $('result-retry').onclick=()=>{if(!busy)start();};
 $('result-next').onclick=()=>{if(!busy&&game.status==='won'){index=(index+1)%levels.length;start();}};
 start(saved?.state);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.4.0',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.5.0',{updateViaCache:'none'}).catch(()=>{});

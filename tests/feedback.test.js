@@ -13,17 +13,18 @@ test('cell tips explain a special and terrain independently',()=>{
   assert.equal(describeCell(null,{type:'crate'})[0].key,'terrain:crate');
   assert.equal(describeCell(null,{type:'hole'})[0].key,'terrain:hole');
 });
-test('tips are nonblocking, persisted and only shown once',()=>{
-  const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+test('cell explanations remain available on every tap and do not depend on storage',()=>{
   const mock=()=>({hidden:true,dataset:{},textContent:'',querySelector:()=>mock(),focus(){}});
-  const message=mock(),burst=mock(),tip=mock(),result=mock();
-  const ui=createFeedback({message,burst,tip,result,storage,animate:false});
+  const message=mock(),burst=mock(),result=mock();
+  const ui=createFeedback({message,burst,result,animate:false});
   const entries=describeCell(null,{type:'stone'});
-  assert.equal(ui.explain(entries),true);assert.equal(tip.hidden,false);
-  ui.status('Score!','good');assert.equal(tip.hidden,false);
-  assert.equal(ui.explain(entries),false);ui.reset();assert.equal(tip.hidden,true);
-  const reopened=createFeedback({message,burst,tip,result,storage,animate:false});
-  assert.equal(reopened.explain(entries),false);
-  reopened.finish({won:true,last:false,score:1200,moves:2});assert.equal(result.hidden,false);assert.equal(result.dataset.kind,'won');
-  reopened.reset();assert.equal(result.hidden,true);
+  assert.equal(ui.explain(entries),true);assert.match(message.textContent,/Stone/);
+  ui.status('Match 3 gems to clear them.');
+  assert.equal(ui.explain(entries),true);assert.match(message.textContent,/Stone/);
+  ui.celebrate(clearFeedback({points:180,combo:3}));
+  assert.equal(burst.hidden,false);assert.match(message.textContent,/Stone/);
+  ui.reset();assert.equal(burst.hidden,true);
+  ui.finish({won:true,last:false,score:1200,moves:2});
+  assert.equal(result.hidden,false);assert.equal(result.dataset.kind,'won');
+  ui.reset();assert.equal(result.hidden,true);
 });

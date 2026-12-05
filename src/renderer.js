@@ -2,7 +2,7 @@ const palette = [
   ['#f9858b','#b83250'], ['#ffda78','#c87a20'], ['#77d6a2','#258259'],
   ['#78c9fc','#3268c5'], ['#c5a3f9','#7751b5'], ['#ffaf77','#d35c29'],
 ];
-const duration = { swap:160, undo:160, clear:230, fall:240, spawn:270, shuffle:300 };
+const duration = { swap:110, undo:110, clear:150, fall:160, spawn:170, shuffle:220 };
 const ease = t => 1-(1-t)**3;
 export class Renderer {
   constructor(canvas,w,h){
@@ -38,7 +38,7 @@ export class Renderer {
     return new Promise(resolve=>{
       let start;
       const frame=now=>{
-        start??=now;const t=reduced?1:Math.min(1,(now-start)/(duration[event.type]||180));
+        start??=now;const t=reduced?1:Math.min(1,(now-start)/(duration[event.type]||120));
         this.motion={motions,t,type:event.type};this.draw();
         if(t<1)requestAnimationFrame(frame);
         else{this.motion=null;this.board=event.board;this.terrain=event.terrain;this.draw();resolve();}

@@ -33,9 +33,11 @@ After a wave, gems fall and empty playable cells refill. New matches trigger fur
 
 Winning on the final move takes priority over losing. After the final cascade animation and a brief settling delay, a result card appears over the board with the score and remaining moves. Use **Next level** to proceed or **Try again** to replay a failed level. A completed level can also be replayed. Restart starts the current level afresh. After the last level, Next level returns to level 1.
 
-## Feedback and first-use tips
+## Feedback and contextual tips
 
-Score gains, combos and special activations appear as brief, non-blocking animated text over the board. The status strip beneath the board retains the latest result. Tap a special gem, obstacle or hole to see a quiet explanation beneath the status strip; each type is explained only once per browser, independently of saved game progress. Tool buttons also provide first-use tips. Ordinary gems do not show tips. Reduced-motion preferences disable celebratory animations and the extra end-of-level delay.
+Score gains, combos and special activations appear briefly inside the top score counter, which returns to the running total automatically. No scoring overlay covers the board. The visual feedback timer does not delay input; board-changing animations are kept short and input is locked until the board has settled. The result card still waits briefly after the final cascade.
+
+Tap a special gem, obstacle or hole at any time for a quiet explanation beneath the board. Explanations can be repeated without limits and do not use local storage. Ordinary gems restore the default instruction. The tool buttons also explain their actions. Reduced-motion preferences disable celebratory animations and the extra end-of-level delay.
 
 ## Special gems
 

@@ -115,7 +115,7 @@ Open <http://localhost:8000>. Browser modules can be served directly; no bundler
 
 ## Saved state
 
-Local storage key: `match3.v1`. First-use tips are saved separately as an array of seen tip IDs under `match3.tips.v1`; restarting a level does not reset them.
+Local storage key: `match3.v1`. Contextual tips are repeatable and do not use local storage. Older first-use tip records are ignored.
 
 ```js
 {
@@ -141,7 +141,7 @@ For engine tests, instantiate `new Game(level, seed)` to reproduce a starting bo
 
 ## Static resource versions and deployment
 
-The current release uses `?v=0.4.0` for browser resources. For a runtime release, update the version consistently in:
+The current release uses `?v=0.5.0` for browser resources. For a runtime release, update the version consistently in:
 
 - `package.json`
 - `index.html`: CSS, module entry, manifest and icon references
