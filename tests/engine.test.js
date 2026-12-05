@@ -81,3 +81,33 @@ test('collection objectives are required and rainbow swaps activate without matc
   assert.ok(r.events.some(e=>e.triggered?.some(t=>t.type==='rainbow')));
   assert.ok(g.collected[color]>0);assert.equal(g.status,'playing');
 });
+
+import {createTerrain,damageTerrain,blocked} from '../src/terrain.js';
+import {levels} from '../src/levels.js';
+test('terrain damage is deduplicated and crates take adjacent damage',()=>{
+  const t=createTerrain({width:3,height:3,layout:['.I.','.C.','..s']});
+  assert.equal(damageTerrain(t,3,3,[1,3,5]).length,2);
+  assert.equal(t[1].hp,1);assert.equal(t[4].hp,1);assert.equal(t[8].hp,2);
+  damageTerrain(t,3,3,[4,8]);assert.equal(t[4],null);assert.equal(t[8].hp,1);
+});
+test('holes, blockers, gravity, persistence and tools remain consistent',()=>{
+  for(const level of levels.slice(6))for(let seed=0;seed<12;seed++){
+    const g=new Game(level,seed);
+    const validate=()=>{assert.equal(matches(g.board,g.w,g.h).length,0);assert.ok(g.board.every((t,i)=>blocked(g.terrain[i])?!t:!!t));assert.equal(new Set(g.board.filter(Boolean).map(t=>t.id)).size,g.board.filter(Boolean).length);};
+    validate();
+    const hole=g.terrain.findIndex(t=>t?.type==='hole');
+    if(hole>=0){const before=g.snapshot();assert.equal(g.useTool('hammer',hole).accepted,false);assert.deepEqual(g.snapshot(),before);}
+    const target=g.terrain.findIndex(t=>t&&t.type!=='hole');
+    if(target>=0){const hp=g.terrain[target].hp;assert.ok(g.useTool('hammer',target).accepted);assert.ok(!g.terrain[target]||g.terrain[target].hp<hp);validate();}
+    while(g.status==='playing'){
+      const copy=new Game(level,0,g.snapshot());const m=g.hint();assert.ok(m);assert.deepEqual(g.move(...m),copy.move(...m));validate();
+    }
+  }
+});
+test('stone requires direct damage and all obstacles are required to win',()=>{
+  const g=new Game({width:5,height:5,colors:5,moves:10,target:1,layout:['.....','.....','..s..','.....','.....']},42);
+  g.score=1;assert.equal(g.status,'playing');
+  assert.ok(g.useTool('hammer',12).accepted);assert.ok(!g.terrain[12]||g.terrain[12].hp===1);
+  if(g.terrain[12])assert.ok(g.useTool('hammer',12).accepted);
+  assert.equal(g.terrain[12],null);assert.equal(g.status,'won');
+});

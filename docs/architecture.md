@@ -13,3 +13,9 @@ Hint is unlimited. Shuffle (2), hammer (3), bomb (1) per level by default, confi
 ## Goals
 
 Score and optional collect goals must all be met. Levels are data in src/levels.js. Rainbow is colorless for collection; created special anchors count only when actually removed. Future: blockers, masks, sound, keyboard access, level editor, browser tests and deployment.
+
+## Terrain and release assets
+
+Levels may define layout rows: . gem, # permanent hole, i/I one/two-hit ice, c/C one/two-hit crate, s two-hit stone. Terrain is fixed to cells and stored separately from tile IDs. Ice takes direct match/tool damage (including special creation anchors); crates also take orthogonally adjacent gem-clear damage; stone requires direct tools or special blasts. A wave damages each obstacle at most once. Blockers and holes split gravity into independent vertical segments; refill occurs per segment. All destructible obstacles must be removed to win. Shuffle preserves terrain, and saved snapshots persist HP.
+
+Every release uses the same ?v= version on HTML asset references, browser module imports, manifest icons, and service worker registration. The service worker precaches exact versioned asset URLs, caches them separately per release, and uses network-first navigation. Bump all references when releasing. Existing documents may finish using their current worker until it activates normally.

@@ -57,12 +57,12 @@ export function area(index,w,h){
   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++)cells.push(yy*w+xx);
   return cells;
 }
-export function expandSpecials(board,w,h,initial,protectedCells=[],targets={}){
+export function expandSpecials(board,w,h,initial,protectedCells=[],targets={},impact=()=>false){
   const protectedSet=new Set(protectedCells),hit=new Set(),queue=[],triggered=[];
-  const add=i=>{if(board[i]&&!protectedSet.has(i)&&!hit.has(i)){hit.add(i);queue.push(i);}};
+  const add=i=>{if((board[i]||impact(i))&&!protectedSet.has(i)&&!hit.has(i)){hit.add(i);queue.push(i);}};
   initial.forEach(add);
   for(let cursor=0;cursor<queue.length;cursor++){
-    const i=queue[cursor],tile=board[i];if(!tile.type)continue;
+    const i=queue[cursor],tile=board[i];if(!tile?.type)continue;
     const x=i%w,y=Math.floor(i/w);triggered.push({index:i,type:tile.type,color:tile.color});
     if(tile.type==='row')for(let j=0;j<w;j++)add(y*w+j);
     if(tile.type==='column')for(let j=0;j<h;j++)add(j*w+x);

@@ -1,8 +1,15 @@
-const cacheName='match3-v2';
-const assets=['./','./index.html','./styles.css','./src/main.js','./src/engine.js','./src/rules.js','./src/renderer.js','./src/levels.js','./manifest.json','./icon.svg'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets))));
+const version='0.3.0',cacheName='match3-'+version;
+const files=['index.html','styles.css','src/main.js','src/engine.js','src/rules.js','src/terrain.js','src/renderer.js','src/levels.js','manifest.json','icon.svg'];
+const assetURLs=files.map(path=>new URL(path+'?v='+version,self.registration.scope).href);
+const root=new URL('./',self.registration.scope).href;
+self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll([root,...assetURLs]))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('match3-')&&k!==cacheName).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',event=>{
-  if(event.request.method!=='GET'||!assets.some(path=>new URL(path,self.registration.scope).href===event.request.url))return;
-  event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(cacheName).then(cache=>cache.put(event.request,copy)));}return response;}).catch(()=>caches.match(event.request)));
+  if(event.request.method!=='GET')return;
+  const url=event.request.url;
+  if(event.request.mode==='navigate'&&(url===root||url===root+'index.html')){
+    event.respondWith(fetch(event.request,{cache:'no-store'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(cacheName).then(c=>c.put(root,copy)));}return response;}).catch(()=>caches.open(cacheName).then(c=>c.match(root))));return;
+  }
+  if(!assetURLs.includes(url))return;
+  event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(event.request))||fetch(event.request,{cache:'reload'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(cache.put(event.request,copy));}return response;})));
 });

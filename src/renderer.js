@@ -7,7 +7,7 @@ const ease = t => 1-(1-t)**3;
 export class Renderer {
   constructor(canvas,w,h){
     this.canvas=canvas;this.ctx=canvas.getContext('2d');this.w=w;this.h=h;
-    this.board=[];this.selected=null;this.hint=[];this.motion=null;
+    this.board=[];this.terrain=[];this.selected=null;this.hint=[];this.motion=null;
     this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas);this.resize();
   }
   resize(){
@@ -21,7 +21,7 @@ export class Renderer {
     const cx=Math.floor((x-r.left)/r.width*this.w),cy=Math.floor((y-r.top)/r.height*this.h);
     return cx>=0&&cy>=0&&cx<this.w&&cy<this.h?cy*this.w+cx:null;
   }
-  setBoard(board){this.board=board;this.draw();}
+  setBoard(board,terrain=this.terrain){this.board=board;this.terrain=terrain;this.draw();}
   select(i){this.selected=i;this.hint=[];this.draw();}
   showHint(hint){this.hint=hint||[];this.draw();}
   play(event){
@@ -29,7 +29,7 @@ export class Renderer {
     const next=new Map(event.board.flatMap((tile,i)=>tile?[[tile.id,{tile,...this.cell(i)}]]:[]));
     const motions=[];
     for(const [id,p] of next){
-      const from=old.get(id)||{...p,y:event.type==='spawn'?p.y-this.h:p.y,opacity:0};
+      const from=old.get(id)||{...p,y:event.type==='spawn'&&!this.terrain.some(t=>t&&t.type!=='ice')?p.y-this.h:p.y,opacity:0};
       motions.push({tile:p.tile,from,to:p,vanish:false});
     }
     for(const [id,p] of old)if(!next.has(id))motions.push({tile:p.tile,from:p,to:p,vanish:true});
@@ -41,7 +41,7 @@ export class Renderer {
         start??=now;const t=reduced?1:Math.min(1,(now-start)/(duration[event.type]||180));
         this.motion={motions,t,type:event.type};this.draw();
         if(t<1)requestAnimationFrame(frame);
-        else{this.motion=null;this.board=event.board;this.draw();resolve();}
+        else{this.motion=null;this.board=event.board;this.terrain=event.terrain;this.draw();resolve();}
       };
       requestAnimationFrame(frame);
     });
@@ -50,6 +50,7 @@ export class Renderer {
     const {ctx:c,canvas}=this,sx=canvas.width/this.w,sy=canvas.height/this.h;
     c.setTransform(sx,0,0,sy,0,0);c.clearRect(0,0,this.w,this.h);
     for(let i=0;i<this.w*this.h;i++){
+      if(this.terrain[i]?.type==='hole')continue;
       const {x,y}=this.cell(i);c.fillStyle=(x+y)%2?'#253451':'#2c3d5b';
       c.beginPath();c.roundRect(x+.035,y+.035,.93,.93,.13);c.fill();
       if(this.selected===i||this.hint.includes(i)){c.strokeStyle=this.selected===i?'#fff5b4':'#83eac1';c.lineWidth=.045;c.stroke();}
@@ -58,13 +59,34 @@ export class Renderer {
       const {motions,t,type}=this.motion,k=ease(t);
       for(const m of motions){
         const x=m.from.x+(m.to.x-m.from.x)*k,y=m.from.y+(m.to.y-m.from.y)*k;
-        this.gem(m.tile,x,y,m.vanish?1-t*.65:1,m.vanish?1-t:(m.from.opacity===0&&type!=='spawn'?t:1));
+        this.gem(m.tile,x,y,m.vanish?1-t*.65:1,m.vanish?1-t:(m.from.opacity===0?t:1));
         if(m.vanish&&type==='clear')for(let j=0;j<7;j++){
           const a=j*Math.PI*2/7,r=.14+t*.55;c.globalAlpha=(1-t)*.9;c.fillStyle=palette[m.tile.color][0];c.beginPath();c.arc(x+.5+Math.cos(a)*r,y+.5+Math.sin(a)*r,.045*(1-t),0,Math.PI*2);c.fill();
         }
       }
       c.globalAlpha=1;
     }else this.board.forEach((tile,i)=>{if(tile){const {x,y}=this.cell(i);this.gem(tile,x,y);}});
+    this.terrain.forEach((cell,i)=>{
+      if(!cell||cell.type==='hole')return;
+      const {x,y}=this.cell(i);this.drawTerrain(cell,x,y);
+    });
+  }
+  drawTerrain(cell,x,y){
+    const c=this.ctx;c.save();c.translate(x+.5,y+.5);
+    c.beginPath();c.roundRect(-.42,-.42,.84,.84,.12);
+    if(cell.type==='ice'){
+      c.fillStyle=cell.hp>1?'#99e3ff66':'#99e3ff2b';c.fill();
+      c.strokeStyle='#c2f2ff';c.lineWidth=.045;c.stroke();
+      c.beginPath();c.moveTo(-.37,-.08);c.lineTo(-.16,-.21);c.lineTo(-.23,-.38);
+      c.moveTo(.37,.08);c.lineTo(.18,.22);c.lineTo(.29,.38);c.stroke();
+    }else if(cell.type==='crate'){
+      c.fillStyle=cell.hp>1?'#8f572b':'#b77a43';c.fill();c.strokeStyle='#e6b879';c.lineWidth=.065;c.stroke();
+      c.beginPath();c.moveTo(-.32,-.32);c.lineTo(.32,.32);c.moveTo(.32,-.32);c.lineTo(-.32,.32);c.stroke();
+    }else{
+      c.fillStyle=cell.hp>1?'#687386':'#8c98a9';c.fill();c.strokeStyle='#b9c3d2';c.lineWidth=.035;c.stroke();
+      c.beginPath();c.moveTo(-.3,-.13);c.lineTo(-.04,-.23);c.lineTo(.18,-.08);c.lineTo(.08,.14);c.lineTo(.29,.27);c.stroke();
+    }
+    c.restore();
   }
   gem(tile,x,y,scale=1,opacity=1){
     const {color,type}=tile;
