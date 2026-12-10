@@ -1,11 +1,11 @@
-import {blocked,createTerrain} from './terrain.js?v=0.6.1';
-import {Game,adjacent} from './engine.js?v=0.6.1';
-import {Renderer} from './renderer.js?v=0.6.1';
-import {levels} from './levels.js?v=0.6.1';
+import {blocked,createTerrain} from './terrain.js?v=0.6.2';
+import {Game,adjacent} from './engine.js?v=0.6.2';
+import {Renderer} from './renderer.js?v=0.6.2';
+import {levels} from './levels.js?v=0.6.2';
 
-import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.6.1';
+import {createFeedback,describeCell,clearFeedback} from './feedback.js?v=0.6.2';
 
-import {createAudio} from './audio.js?v=0.6.1';
+import {createAudio} from './audio.js?v=0.6.2';
 
 const $=id=>document.getElementById(id);
 const canvas=$('board'),key='match3.v1';
@@ -173,4 +173,4 @@ $('restart').onclick=()=>{if(!busy)start();};
 $('result-retry').onclick=()=>{if(!busy)start();};
 $('result-next').onclick=()=>{if(!busy&&game.status==='won'){index=(index+1)%levels.length;start();}};
 start(saved?.state);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.6.1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js?v=0.6.2',{updateViaCache:'none'}).catch(()=>{});
