@@ -89,4 +89,4 @@ Gravity runs independently within each vertical segment separated by a blocker o
 
 The browser automatically saves the current level, settled board, remaining moves, score, color collection totals, tool counts, obstacle durability and random generator state in local storage. Reloading resumes the saved game when compatible. The game works offline after its resources have been cached by the service worker.
 
-There are currently 12 levels. Levels 1–6 introduce score and collection goals, 7–9 introduce ice, crates and stone, 10 introduces an irregular board, and 11–12 combine terrain mechanics. Level difficulty and tool inventories are configuration values rather than guaranteed difficulty ratings.
+There are currently 24 levels. Levels 1–12 introduce score, color collection, terrain and irregular boards. Levels 13–16 revisit these mechanics with new layouts, 17–20 combine multiple obstacles and collection goals, and 21–24 offer tighter budgets or more layered goals. Level difficulty and tool inventories are configuration values rather than guaranteed difficulty ratings.
